@@ -72,7 +72,7 @@ Passwords for login users are set in pgAdmin and are not stored in this reposito
 
 ### Next steps
 
-- [ ] Grant least-privilege access and default privileges
+- [x] Grant least-privilege access and default privileges
 - [ ] Test permitted and denied operations for each user
 - [ ] Verify SCRAM-SHA-256 authentication and a failed login
 - [ ] Review connection and error logs
