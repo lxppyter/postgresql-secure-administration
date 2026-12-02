@@ -63,17 +63,18 @@ Passwords for login users are set in pgAdmin and are not stored in this reposito
 
 ## 5. Tests and Results
 
-| Check                      | Expected result                                       | Result | Evidence                                  |
-| -------------------------- | ----------------------------------------------------- | ------ | ----------------------------------------- |
-| Roles and memberships      | No superuser; login users belong to the correct group | Passed | [Screenshot](evidence/01_roles.png)       |
-| Schema and table ownership | Schema and tables owned by `shop_owner`               | Passed | [Screenshot](evidence/02_schema.png)      |
-| Sample data                | 20 customers, 50 orders, 101 order items              | Passed | [Screenshot](evidence/03_sample_data.png) |
-| Order totals               | Orders with a wrong total: 0                          | Passed | [Screenshot](evidence/03_sample_data.png) |
+| Check                      | Expected result                                           | Result         | Evidence                                  |
+| -------------------------- | --------------------------------------------------------- | -------------- | ----------------------------------------- |
+| Roles and memberships      | No superuser; login users belong to the correct group     | Passed         | [Screenshot](evidence/01_roles.png)       |
+| Schema and table ownership | Schema and tables owned by `shop_owner`                   | Passed         | [Screenshot](evidence/02_schema.png)      |
+| Sample data                | 20 customers, 50 orders, 101 order items                  | Passed         | [Screenshot](evidence/03_sample_data.png) |
+| Order totals               | Orders with a wrong total: 0                              | Passed         | [Screenshot](evidence/03_sample_data.png) |
+| Access control tests       | Permitted operations allowed, forbidden operations denied | Passed (12/12) | [Test results](evidence/test-results.md)  |
 
 ### Next steps
 
 - [x] Grant least-privilege access and default privileges
-- [ ] Test permitted and denied operations for each user
+- [x] Test permitted and denied operations for each user
 - [ ] Verify SCRAM-SHA-256 authentication and a failed login
 - [ ] Review connection and error logs
 - [ ] Add monitoring queries and an operations runbook
