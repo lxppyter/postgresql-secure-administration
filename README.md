@@ -1,1 +1,104 @@
-# postgresql-secure-administration
+# PostgreSQL Secure Administration
+
+A hands-on lab project in which I set up a PostgreSQL 18 server in Docker and manage it as a junior DBA: roles, ownership, least-privilege access, authentication and routine checks.
+
+> **Status:** In progress. The database, roles, schema and sample data are complete. Privileges and access tests are next.
+>
+> This is a personal lab project, not production experience. All data is synthetic.
+
+## 1. Summary
+
+| Area           | What this project shows                                                  |
+| -------------- | ------------------------------------------------------------------------ |
+| Deployment     | PostgreSQL 18 runs in Docker with persistent storage.                    |
+| Roles          | Group roles and login users are separated.                               |
+| Ownership      | Tables are owned by a role that cannot log in.                           |
+| Data integrity | Primary keys, foreign keys, `CHECK`, `NOT NULL` and `UNIQUE` constraints |
+| Verification   | Each step is checked with SQL, and the results are saved.                |
+
+## 2. Architecture
+
+```mermaid
+flowchart LR
+    A["pgAdmin 4 on Windows"] -->|"127.0.0.1:5433"| B["PostgreSQL 18 in Docker"]
+    B --> C[("Docker volume: pgdata")]
+```
+
+- PostgreSQL runs in Docker Compose.
+- The database port is published only on `127.0.0.1` and is not reachable from other machines.
+- The administrator password is read from a local file that is not committed to GitHub.
+
+## 3. Database Design
+
+**Database:** `shopdb` · **Schema:** `app` (owned by `shop_owner`)
+
+| Table             | Purpose     | Key rules                                                                                           |
+| ----------------- | ----------- | --------------------------------------------------------------------------------------------------- |
+| `app.customers`   | Customers   | Unique email address, required name                                                                 |
+| `app.orders`      | Orders      | Must reference an existing customer; allowed status values; total amount cannot be negative         |
+| `app.order_items` | Order lines | Must reference an existing order; quantity must be greater than zero; unit price cannot be negative |
+
+### Roles
+
+| Role          | Can log in | Purpose                                          |
+| ------------- | ---------- | ------------------------------------------------ |
+| `shop_owner`  | No         | Owns the schema and tables                       |
+| `app_rw`      | No         | Group role for application read and write access |
+| `app_ro`      | No         | Group role for read-only access                  |
+| `app_user`    | Yes        | Application user, member of `app_rw`             |
+| `report_user` | Yes        | Reporting user, member of `app_ro`               |
+
+**Why `shop_owner` owns the tables:** In PostgreSQL, a table owner can drop or alter its tables. Separating ownership from the application user reduces the impact of an application error or a compromised account.
+
+## 4. Implementation
+
+| Step | File                                               | Description                                                    |
+| ---- | -------------------------------------------------- | -------------------------------------------------------------- |
+| 1    | [`compose.yaml`](compose.yaml)                     | PostgreSQL 18 container, persistent volume and local-only port |
+| 2    | [`sql/01_roles.sql`](sql/01_roles.sql)             | Group roles, login users and memberships                       |
+| 3    | [`sql/02_schema.sql`](sql/02_schema.sql)           | `app` schema and three tables owned by `shop_owner`            |
+| 4    | [`sql/03_sample_data.sql`](sql/03_sample_data.sql) | Repeatable synthetic test data                                 |
+
+Passwords for login users are set in pgAdmin and are not stored in this repository.
+
+## 5. Tests and Results
+
+| Check                      | Expected result                                       | Result | Evidence                                  |
+| -------------------------- | ----------------------------------------------------- | ------ | ----------------------------------------- |
+| Roles and memberships      | No superuser; login users belong to the correct group | Passed | [Screenshot](evidence/01_roles.png)       |
+| Schema and table ownership | Schema and tables owned by `shop_owner`               | Passed | [Screenshot](evidence/02_schema.png)      |
+| Sample data                | 20 customers, 50 orders, 101 order items              | Passed | [Screenshot](evidence/03_sample_data.png) |
+| Order totals               | Orders with a wrong total: 0                          | Passed | [Screenshot](evidence/03_sample_data.png) |
+
+### Next steps
+
+- [ ] Grant least-privilege access and default privileges
+- [ ] Test permitted and denied operations for each user
+- [ ] Verify SCRAM-SHA-256 authentication and a failed login
+- [ ] Review connection and error logs
+- [ ] Add monitoring queries and an operations runbook
+- [ ] Add an entity-relationship diagram (ERD)
+
+## 6. Limitations
+
+- Single-server lab on a personal computer; no high availability or replication
+- TLS is not configured.
+- Some local connections inside the container do not require a password because of the Docker image defaults. Tests will use network connections from pgAdmin.
+- The data is synthetic and small.
+
+## 7. How to Reproduce
+
+**Requirements:** Docker Desktop and pgAdmin 4
+
+1. Create `secrets/postgres_password.txt` and put a strong password on a single line.
+2. Start the `db` service defined in `compose.yaml`.
+3. In pgAdmin, connect to `127.0.0.1`, port `5433`, user `postgres`.
+4. Run [`sql/01_roles.sql`](sql/01_roles.sql) in the `postgres` database.
+5. Run `CREATE DATABASE shopdb;` on its own.
+6. Connect to `shopdb`, then run [`sql/02_schema.sql`](sql/02_schema.sql) and [`sql/03_sample_data.sql`](sql/03_sample_data.sql).
+
+**Never commit the `secrets/` folder.**
+
+## Tech Stack
+
+PostgreSQL 18 · Docker Compose · pgAdmin 4 · SQL

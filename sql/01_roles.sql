@@ -1,0 +1,12 @@
+-- Giriş yapamayan roller
+CREATE ROLE shop_owner NOLOGIN;
+CREATE ROLE app_rw NOLOGIN;
+CREATE ROLE app_ro NOLOGIN;
+
+-- Giriş yapabilen roller
+CREATE ROLE app_user LOGIN;
+CREATE ROLE report_user LOGIN;
+
+-- Kullanıcıların gruplara eklenmesi
+GRANT app_rw TO app_user;
+GRANT app_ro TO report_user;
