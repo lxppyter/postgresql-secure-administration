@@ -69,7 +69,7 @@ Passwords for login users are set in pgAdmin and are not stored in this reposito
 | Schema and table ownership | Schema and tables owned by `shop_owner`                   | Passed         | [Screenshot](evidence/02_schema.png)      |
 | Sample data                | 20 customers, 50 orders, 101 order items                  | Passed         | [Screenshot](evidence/03_sample_data.png) |
 | Order totals               | Orders with a wrong total: 0                              | Passed         | [Screenshot](evidence/03_sample_data.png) |
-| Access control tests       | Permitted operations allowed, forbidden operations denied | Passed (12/12) | [Test results](evidence/test-results.md)  |
+| Access control tests       | Permitted operations allowed, forbidden operations denied | Passed (12/12) | [Test results](evidence/test_results.md)  |
 
 ### Next steps
 
