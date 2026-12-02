@@ -84,7 +84,7 @@ Passwords for login users are set in pgAdmin and are not stored in this reposito
 
 - Single-server lab on a personal computer; no high availability or replication
 - TLS is not configured.
-- Some local connections inside the container do not require a password because of the Docker image defaults. Tests will use network connections from pgAdmin.
+- The default Docker image uses `trust` for local connections inside the container (pg_hba.conf lines 117–126). Anyone with access to the container could connect without a password. Connections from pgAdmin match line 128 and require SCRAM-SHA-256. In production, the `trust` rules would be removed.
 - The data is synthetic and small.
 
 ## 7. How to Reproduce
