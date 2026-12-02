@@ -2,7 +2,7 @@
 
 A hands-on lab project in which I set up a PostgreSQL 18 server in Docker and manage it as a junior DBA: roles, ownership, least-privilege access, authentication and routine checks.
 
-> **Status:** In progress. The database, roles, schema and sample data are complete. Privileges and access tests are next.
+> **Status:** In progress. Roles, schema, sample data, least-privilege access, authentication checks and logging are complete; 17 of 17 tests passed. Monitoring queries and a runbook are next.
 >
 > This is a personal lab project, not production experience. All data is synthetic.
 
@@ -14,6 +14,9 @@ A hands-on lab project in which I set up a PostgreSQL 18 server in Docker and ma
 | Roles          | Group roles and login users are separated.                               |
 | Ownership      | Tables are owned by a role that cannot log in.                           |
 | Data integrity | Primary keys, foreign keys, `CHECK`, `NOT NULL` and `UNIQUE` constraints |
+| Access control | Least-privilege grants and default privileges for future tables          |
+| Authentication | Passwords stored as SCRAM-SHA-256; wrong passwords are rejected          |
+| Logging        | Logins, failed logins and permission errors are written to the log       |
 | Verification   | Each step is checked with SQL, and the results are saved.                |
 
 ## 2. Architecture
@@ -58,6 +61,8 @@ flowchart LR
 | 2    | [`sql/01_roles.sql`](sql/01_roles.sql)             | Group roles, login users and memberships                       |
 | 3    | [`sql/02_schema.sql`](sql/02_schema.sql)           | `app` schema and three tables owned by `shop_owner`            |
 | 4    | [`sql/03_sample_data.sql`](sql/03_sample_data.sql) | Repeatable synthetic test data                                 |
+| 5    | [`sql/04_privileges.sql`](sql/04_privileges.sql)   | Least-privilege grants and default privileges                  |
+| 6    | [`sql/05_logging.sql`](sql/05_logging.sql)         | Connection logging and a detailed log line prefix              |
 
 Passwords for login users are set in pgAdmin and are not stored in this repository.
 
@@ -70,13 +75,16 @@ Passwords for login users are set in pgAdmin and are not stored in this reposito
 | Sample data                | 20 customers, 50 orders, 101 order items                  | Passed         | [Screenshot](evidence/03_sample_data.png) |
 | Order totals               | Orders with a wrong total: 0                              | Passed         | [Screenshot](evidence/03_sample_data.png) |
 | Access control tests       | Permitted operations allowed, forbidden operations denied | Passed (12/12) | [Test results](evidence/test_results.md)  |
+| Authentication tests       | Correct password accepted, wrong password rejected        | Passed (2/2)   | [Test results](evidence/test_results.md)  |
+| Logging tests              | Login, permission error and failed login are logged       | Passed (3/3)   | [Test results](evidence/test_results.md)  |
+| **All tests**              |                                                           | **17/17**      | [Test results](evidence/test_results.md)  |
 
 ### Next steps
 
 - [x] Grant least-privilege access and default privileges
 - [x] Test permitted and denied operations for each user
-- [ ] Verify SCRAM-SHA-256 authentication and a failed login
-- [ ] Review connection and error logs
+- [x] Verify SCRAM-SHA-256 authentication and a failed login
+- [x] Review connection and error logs
 - [ ] Add monitoring queries and an operations runbook
 - [ ] Add an entity-relationship diagram (ERD)
 
@@ -97,6 +105,9 @@ Passwords for login users are set in pgAdmin and are not stored in this reposito
 4. Run [`sql/01_roles.sql`](sql/01_roles.sql) in the `postgres` database.
 5. Run `CREATE DATABASE shopdb;` on its own.
 6. Connect to `shopdb`, then run [`sql/02_schema.sql`](sql/02_schema.sql) and [`sql/03_sample_data.sql`](sql/03_sample_data.sql).
+7. In `shopdb`, run [`sql/04_privileges.sql`](sql/04_privileges.sql).
+8. Set passwords for `app_user` and `report_user` in pgAdmin.
+9. Run each statement in [`sql/05_logging.sql`](sql/05_logging.sql) on its own. `ALTER SYSTEM` cannot run inside a transaction block.
 
 **Never commit the `secrets/` folder.**
 
