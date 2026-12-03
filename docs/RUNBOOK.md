@@ -1,5 +1,7 @@
 # Operations Runbook
 
+🇬🇧 **English** | 🇹🇷 [Türkçe](RUNBOOK.tr.md)
+
 Step-by-step procedures for common situations on the `shopdb` server.
 
 **Default connection:** pgAdmin 4, user `postgres`, database `shopdb`, unless a step says otherwise.
@@ -122,6 +124,8 @@ DROP ROLE report_user;
 
 **Expect:** If the application still uses the old password, the log shows repeated `password authentication failed` from the application server address. This is a configuration problem, not an attack (see procedure 6).
 
+The password is checked only when a connection is opened. Sessions that are already open are not closed when the password changes.
+
 ---
 
 ## 5. A user reports "permission denied"
@@ -207,7 +211,7 @@ SELECT pg_cancel_backend(12345);     -- replace with the real pid
 SELECT pg_terminate_backend(12345);  -- only if cancel is not enough
 ```
 
-`pg_cancel_backend` does nothing to an idle session, because there is no running query to stop.
+`pg_cancel_backend` does nothing to an idle session, because there is no running query to stop. If an `active` query inside a transaction is cancelled, the session moves to `idle in transaction (aborted)`; the transaction is still not finished.
 
 **Step 3:** Tell the application owner. An `idle in transaction` session is usually a code bug (a missing `COMMIT` or `ROLLBACK`).
 
@@ -255,5 +259,7 @@ ALTER TABLE app.new_table OWNER TO shop_owner;
 GRANT SELECT ON app.new_table TO app_ro;
 GRANT SELECT, INSERT, UPDATE ON app.new_table TO app_rw;
 ```
+
+Existing grants are kept when the owner changes; they become grants made by the new owner. If there were no grants, there is nothing to carry over.
 
 **Prevention:** Create tables after `SET ROLE shop_owner;`, as in [`sql/02_schema.sql`](../sql/02_schema.sql).

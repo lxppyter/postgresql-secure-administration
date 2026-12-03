@@ -1,4 +1,6 @@
-# Access Control Test Results
+# Test Results
+
+🇬🇧 **English** | 🇹🇷 [Türkçe](test_results.tr.md)
 
 **Environment:** PostgreSQL 18.7 in Docker, tested from pgAdmin 4
 **Test date:** 2026-12-02

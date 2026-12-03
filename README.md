@@ -1,10 +1,14 @@
 # PostgreSQL Secure Administration
 
+🇬🇧 **English** | 🇹🇷 [Türkçe](README.tr.md)
+
 A hands-on lab project in which I set up a PostgreSQL 18 server in Docker and manage it as a junior DBA: roles, ownership, least-privilege access, authentication and routine checks.
 
 > **Status:** In progress. Roles, schema, sample data, least-privilege access, authentication checks, logging, monitoring queries and an operations runbook are complete; 17 of 17 tests passed. An entity-relationship diagram is next.
 >
 > This is a personal lab project, not production experience. All data is synthetic.
+>
+> **Language note:** Screenshots were taken from the Turkish pgAdmin interface, and the comments in the SQL files are in Turkish. PostgreSQL error messages are kept in their original English form.
 
 ## 1. Summary
 
