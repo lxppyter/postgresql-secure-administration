@@ -42,6 +42,23 @@ Every test that could change data was run in a transaction and rolled back.
 - **Logging setup:** `ALTER SYSTEM` cannot run inside a transaction block. Running the whole script at once in pgAdmin failed (`08_run_all_queries_error.png`), so the statements were run one by one.
 - **Data check:** After the rolled-back tests, the customer count remained 20.
 
+## Operational Checks
+
+These are read-only health checks from [`sql/06_monitoring.sql`](../sql/06_monitoring.sql). They describe the state of the server; they are not pass/fail tests.
+
+| Section | Check                       | Source view                     | What to look for                                          | Evidence                |
+| ------- | --------------------------- | ------------------------------- | --------------------------------------------------------- | ----------------------- |
+| 1       | Database size               | `pg_database_size()`            | Unexpected growth                                         | `09_database_size.png`  |
+| 2       | Table sizes                 | `pg_total_relation_size()`      | Largest tables, data vs. index size                       | `09_table_sizes.png`    |
+| 3       | Open sessions               | `pg_stat_activity`              | Who is connected, from where, and in which state          | `09_sessions.png`       |
+| 4       | Long-running transactions   | `pg_stat_activity`              | Empty result; `idle in transaction` blocks VACUUM cleanup | `09_long_running.png`   |
+| 5       | Dead tuples and VACUUM      | `pg_stat_user_tables`           | `n_dead_tup` growing while `last_autovacuum` stays empty  | `09_vacuum_stats.png`   |
+| 6       | Cache hit ratio             | `pg_stat_database`              | Around 99% on a busy system                               | `09_cache_hit.png`      |
+
+**VACUUM check:** `last_autovacuum` was set for `app.orders`, which confirms that autovacuum is running. A manual `VACUUM (VERBOSE) app.orders` was also run, and `last_vacuum` was set afterwards.
+
+**Statistics delay:** The counters in `pg_stat_*` views are not real time. Each session sends its counters to shared memory when it becomes idle, at most once per second. A query run in the same batch as the change still shows the old value.
+
 ## Evidence
 
 Screenshots are stored in this folder:
@@ -53,5 +70,6 @@ Screenshots are stored in this folder:
 - `08_log_permission_denied.png`: T16
 - `08_log_failed_login.png`: T17
 - `08_run_all_queries_error.png`: the ALTER SYSTEM error explained in Notes
+- `09_*.png`: operational checks; `09_vacuum_verbose.png` and `09_dead_after_vacuum.png` show the manual VACUUM of `app.orders`
 
 **T15–T17 note:** The logging settings are in [`sql/05_logging.sql`](../sql/05_logging.sql). The log was read in Docker Desktop. Log times are in UTC.

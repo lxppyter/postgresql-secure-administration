@@ -2,7 +2,7 @@
 
 A hands-on lab project in which I set up a PostgreSQL 18 server in Docker and manage it as a junior DBA: roles, ownership, least-privilege access, authentication and routine checks.
 
-> **Status:** In progress. Roles, schema, sample data, least-privilege access, authentication checks and logging are complete; 17 of 17 tests passed. Monitoring queries and a runbook are next.
+> **Status:** In progress. Roles, schema, sample data, least-privilege access, authentication checks, logging and monitoring queries are complete; 17 of 17 tests passed. An operations runbook is next.
 >
 > This is a personal lab project, not production experience. All data is synthetic.
 
@@ -17,6 +17,7 @@ A hands-on lab project in which I set up a PostgreSQL 18 server in Docker and ma
 | Access control | Least-privilege grants and default privileges for future tables          |
 | Authentication | Passwords stored as SCRAM-SHA-256; wrong passwords are rejected          |
 | Logging        | Logins, failed logins and permission errors are written to the log       |
+| Monitoring     | Sizes, sessions, long transactions, dead tuples and cache hit ratio      |
 | Verification   | Each step is checked with SQL, and the results are saved.                |
 
 ## 2. Architecture
@@ -63,6 +64,7 @@ flowchart LR
 | 4    | [`sql/03_sample_data.sql`](sql/03_sample_data.sql) | Repeatable synthetic test data                                 |
 | 5    | [`sql/04_privileges.sql`](sql/04_privileges.sql)   | Least-privilege grants and default privileges                  |
 | 6    | [`sql/05_logging.sql`](sql/05_logging.sql)         | Connection logging and a detailed log line prefix              |
+| 7    | [`sql/06_monitoring.sql`](sql/06_monitoring.sql)   | Read-only health checks: sizes, sessions, dead tuples, cache   |
 
 Passwords for login users are set in pgAdmin and are not stored in this repository.
 
@@ -77,6 +79,7 @@ Passwords for login users are set in pgAdmin and are not stored in this reposito
 | Access control tests       | Permitted operations allowed, forbidden operations denied | Passed (12/12) | [Test results](evidence/test_results.md)  |
 | Authentication tests       | Correct password accepted, wrong password rejected        | Passed (2/2)   | [Test results](evidence/test_results.md)  |
 | Logging tests              | Login, permission error and failed login are logged       | Passed (3/3)   | [Test results](evidence/test_results.md)  |
+| Monitoring checks          | Six read-only health checks run and recorded              | Done           | [Operational checks](evidence/test_results.md#operational-checks) |
 | **All tests**              |                                                           | **17/17**      | [Test results](evidence/test_results.md)  |
 
 ### Next steps
@@ -85,7 +88,8 @@ Passwords for login users are set in pgAdmin and are not stored in this reposito
 - [x] Test permitted and denied operations for each user
 - [x] Verify SCRAM-SHA-256 authentication and a failed login
 - [x] Review connection and error logs
-- [ ] Add monitoring queries and an operations runbook
+- [x] Add monitoring queries and a manual VACUUM check
+- [ ] Write an operations runbook
 - [ ] Add an entity-relationship diagram (ERD)
 
 ## 6. Limitations
@@ -108,6 +112,7 @@ Passwords for login users are set in pgAdmin and are not stored in this reposito
 7. In `shopdb`, run [`sql/04_privileges.sql`](sql/04_privileges.sql).
 8. Set passwords for `app_user` and `report_user` in pgAdmin.
 9. Run each statement in [`sql/05_logging.sql`](sql/05_logging.sql) on its own. `ALTER SYSTEM` cannot run inside a transaction block.
+10. In `shopdb`, run each section of [`sql/06_monitoring.sql`](sql/06_monitoring.sql) on its own.
 
 **Never commit the `secrets/` folder.**
 
