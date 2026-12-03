@@ -1,79 +1,80 @@
 -- =====================================================================
 -- 06_monitoring.sql
--- Amaç: Bir DBA'nın her gün baktığı temel sağlık kontrolleri.
---       Bu dosya hiçbir veriyi değiştirmez; yalnızca okur.
--- Çalıştırma yeri: shopdb veritabanı, postgres kullanıcısı.
--- Kullanım: Her bölümü ayrı seç ve çalıştır (F5).
+-- Purpose: Basic health checks that a DBA runs every day.
+--          This file changes no data; it only reads.
+-- Run in:  shopdb database, as the postgres user.
+-- Usage:   Select each section and run it on its own (F5).
+-- Turkish version with learning notes: sql/tr/06_monitoring.sql
 --
--- Kaynaklar (PostgreSQL'in kendi istatistik görünümleri):
---   pg_stat_activity    -> şu an açık olan oturumlar
---   pg_stat_user_tables -> tablo başına satır ve VACUUM istatistikleri
---   pg_stat_database    -> veritabanı başına genel sayaçlar
+-- Sources (PostgreSQL's own statistics views):
+--   pg_stat_activity    -> sessions that are open right now
+--   pg_stat_user_tables -> row and VACUUM statistics per table
+--   pg_stat_database    -> general counters per database
 -- =====================================================================
 
 
 -- ---------------------------------------------------------------------
--- 1) VERİTABANI BOYUTU
--- Disk dolmadan önce büyümeyi fark etmek için bakılır.
--- pg_size_pretty, bayt değerini "8 MB" gibi okunur hale getirir.
+-- 1) DATABASE SIZE
+-- Checked to notice growth before the disk fills up.
+-- pg_size_pretty turns a byte count into a readable value such as "8 MB".
 -- ---------------------------------------------------------------------
-SELECT current_database()                                   AS veritabani,
-       pg_size_pretty(pg_database_size(current_database())) AS boyut;
+SELECT current_database()                                   AS database_name,
+       pg_size_pretty(pg_database_size(current_database())) AS size;
 
 
 -- ---------------------------------------------------------------------
--- 2) TABLO BOYUTLARI
--- Bir tablonun diskteki toplam boyutu üç parçadan oluşur:
---   tablo verisi + indeksler + TOAST (büyük değerler için ayrı alan)
--- pg_total_relation_size hepsini toplar.
+-- 2) TABLE SIZES
+-- The total size of a table on disk has three parts:
+--   table data + indexes + TOAST (separate storage for large values)
+-- pg_total_relation_size adds them all up.
 -- ---------------------------------------------------------------------
-SELECT c.relname                                     AS tablo,
-       pg_size_pretty(pg_relation_size(c.oid))       AS veri,
-       pg_size_pretty(pg_indexes_size(c.oid))        AS indeksler,
-       pg_size_pretty(pg_total_relation_size(c.oid)) AS toplam
+SELECT c.relname                                     AS table_name,
+       pg_size_pretty(pg_relation_size(c.oid))       AS data,
+       pg_size_pretty(pg_indexes_size(c.oid))        AS indexes,
+       pg_size_pretty(pg_total_relation_size(c.oid)) AS total
 FROM pg_class AS c
 JOIN pg_namespace AS n ON n.oid = c.relnamespace
 WHERE n.nspname = 'app'
-  AND c.relkind = 'r'                -- r = sıradan tablo
+  AND c.relkind = 'r'                -- r = ordinary table
 ORDER BY pg_total_relation_size(c.oid) DESC;
 
 
 -- ---------------------------------------------------------------------
--- 3) AÇIK OTURUMLAR
--- Kim bağlı, nereden bağlı, şu an ne yapıyor?
--- state değerleri:
---   active              -> şu an sorgu çalıştırıyor
---   idle                -> bağlı ama boşta
---   idle in transaction -> transaction açık bırakılmış (dikkat!)
--- Not: Superuser olmayan biri başka kullanıcıların sorgu metnini göremez;
---      query sütununda <insufficient privilege> yazar.
--- regexp_replace, çok satırlı sorgu metnini tek satıra indirir.
+-- 3) OPEN SESSIONS
+-- Who is connected, from where, and what are they doing now?
+-- state values:
+--   active              -> running a query right now
+--   idle                -> connected but doing nothing
+--   idle in transaction -> a transaction was left open (watch out!)
+-- Note: A non-superuser cannot see other users' query text;
+--       the query column shows <insufficient privilege>.
+-- regexp_replace turns a multi-line query text into one line.
 -- ---------------------------------------------------------------------
 SELECT pid,
-       usename                    AS kullanici,
-       application_name           AS uygulama,
-       client_addr                AS istemci,
-       state                      AS durum,
-       now() - backend_start      AS oturum_suresi,
-       left(regexp_replace(query, '\s+', ' ', 'g'), 60) AS son_sorgu
+       usename                    AS user_name,
+       application_name           AS application,
+       client_addr                AS client,
+       state,
+       now() - backend_start      AS session_age,
+       left(regexp_replace(query, '\s+', ' ', 'g'), 60) AS last_query
 FROM pg_stat_activity
 WHERE datname = 'shopdb'
 ORDER BY backend_start;
 
 
 -- ---------------------------------------------------------------------
--- 4) UZUN SÜREN SORGULAR VE AÇIK BIRAKILMIŞ TRANSACTION'LAR
--- 5 dakikadan uzun süren aktif sorguları ve uzun süredir
--- "idle in transaction" bekleyen oturumları listeler.
--- Açık bırakılan bir transaction, VACUUM'un eski satırları
--- temizlemesini engeller ve kilitleri tutmaya devam eder.
--- Normal durumda bu sorgu boş sonuç döndürür.
+-- 4) LONG-RUNNING QUERIES AND TRANSACTIONS LEFT OPEN
+-- Lists active queries running longer than 5 minutes and sessions
+-- that have been "idle in transaction" for a long time.
+-- An open transaction stops VACUUM from removing old rows
+-- and keeps holding its locks.
+-- Normally this query returns no rows.
 -- ---------------------------------------------------------------------
 SELECT pid,
-       usename                    AS kullanici,
-       state                      AS durum,
-       now() - xact_start         AS transaction_suresi,
-       left(regexp_replace(query, '\s+', ' ', 'g'), 60) AS sorgu
+       usename                    AS user_name,
+       state,
+       now() - xact_start         AS transaction_age,
+       left(regexp_replace(query, '\s+', ' ', 'g'), 60) AS query
 FROM pg_stat_activity
 WHERE datname = 'shopdb'
   AND state IN ('active', 'idle in transaction')
@@ -82,19 +83,19 @@ ORDER BY xact_start;
 
 
 -- ---------------------------------------------------------------------
--- 5) DEAD TUPLE VE VACUUM DURUMU
--- PostgreSQL'de UPDATE ve DELETE eski satırı hemen silmez.
--- Eski satır "dead tuple" olarak kalır (MVCC).
--- VACUUM bu alanı yeniden kullanılabilir yapar.
--- autovacuum bunu otomatik yapar; burada çalışıp çalışmadığını kontrol ederiz.
---   n_live_tup      -> yaşayan satır sayısı (tahmini)
---   n_dead_tup      -> temizlenmeyi bekleyen ölü satır sayısı
---   last_vacuum     -> elle çalıştırılan son VACUUM
---   last_autovacuum -> autovacuum'un son çalışması
+-- 5) DEAD TUPLES AND VACUUM STATUS
+-- In PostgreSQL, UPDATE and DELETE do not remove the old row at once.
+-- The old row stays as a "dead tuple" (MVCC).
+-- VACUUM makes that space reusable.
+-- autovacuum does this automatically; here we check that it runs.
+--   n_live_tup      -> number of live rows (estimate)
+--   n_dead_tup      -> number of dead rows waiting to be cleaned up
+--   last_vacuum     -> last manual VACUUM
+--   last_autovacuum -> last autovacuum run
 -- ---------------------------------------------------------------------
-SELECT relname                    AS tablo,
-       n_live_tup                 AS canli_satir,
-       n_dead_tup                 AS olu_satir,
+SELECT relname                    AS table_name,
+       n_live_tup                 AS live_rows,
+       n_dead_tup                 AS dead_rows,
        last_vacuum,
        last_autovacuum,
        last_analyze,
@@ -105,16 +106,16 @@ ORDER BY n_dead_tup DESC;
 
 
 -- ---------------------------------------------------------------------
--- 6) CACHE HIT ORANI
--- Okunan blokların yüzde kaçı bellekten (shared_buffers) geldi?
---   blks_hit  -> bellekte bulundu
---   blks_read -> diskten (veya işletim sistemi önbelleğinden) okundu
--- Gerçek sistemlerde genellikle %99'un üstünde beklenir.
--- Küçük bir lab veritabanında sayı az olduğu için oran oynak olabilir.
+-- 6) CACHE HIT RATIO
+-- What percentage of the blocks read came from memory (shared_buffers)?
+--   blks_hit  -> found in memory
+--   blks_read -> read from disk (or from the operating system cache)
+-- On real systems it is usually expected to be above 99%.
+-- On a small lab database the counts are low, so the ratio can jump around.
 -- ---------------------------------------------------------------------
-SELECT datname                    AS veritabani,
+SELECT datname                    AS database_name,
        blks_hit,
        blks_read,
-       round(100.0 * blks_hit / nullif(blks_hit + blks_read, 0), 2) AS cache_hit_yuzde
+       round(100.0 * blks_hit / nullif(blks_hit + blks_read, 0), 2) AS cache_hit_pct
 FROM pg_stat_database
 WHERE datname = 'shopdb';

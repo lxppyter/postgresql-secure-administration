@@ -1,73 +1,73 @@
 -- =====================================================================
 -- 04_privileges.sql
--- Amaç: Her role yalnızca işi için gereken yetkiyi vermek (least privilege).
--- Çalıştırma yeri: shopdb veritabanı, postgres kullanıcısı.
+-- Purpose: Give each role only the access its job needs (least privilege).
+-- Run in:  shopdb database, as the postgres user.
+-- Turkish version with learning notes: sql/tr/04_privileges.sql
 --
--- Yetkiler üç katmandadır. Bir kullanıcının tabloya ulaşabilmesi için
--- üçünde de izni olmalı:
---   1) Veritabanı: CONNECT  -> veritabanına bağlanabilir mi?
---   2) Şema:       USAGE    -> şemanın içindeki nesneleri kullanabilir mi?
---   3) Tablo:      SELECT, INSERT, UPDATE, DELETE -> veriyle ne yapabilir?
+-- Privileges work in three layers. To reach a table, a user needs
+-- permission at all three:
+--   1) Database: CONNECT  -> can it connect to the database?
+--   2) Schema:   USAGE    -> can it use the objects inside the schema?
+--   3) Table:    SELECT, INSERT, UPDATE, DELETE -> what can it do with the data?
 -- =====================================================================
 
 
 -- ---------------------------------------------------------------------
--- 1) VERİTABANI KATMANI
+-- 1) DATABASE LAYER
 -- ---------------------------------------------------------------------
 
--- PUBLIC, PostgreSQL'deki bütün rolleri temsil eder.
--- Varsayılan olarak herkes her veritabanına bağlanabilir (CONNECT)
--- ve geçici tablo oluşturabilir (TEMPORARY).
--- Önce bu genel izinleri kaldırıyoruz.
+-- PUBLIC stands for every role in PostgreSQL.
+-- By default, everyone can connect to every database (CONNECT)
+-- and create temporary tables (TEMPORARY).
+-- First, remove these general privileges.
 REVOKE ALL ON DATABASE shopdb FROM PUBLIC;
 
--- Sonra yalnızca iki grup role bağlanma izni veriyoruz.
--- app_user ve report_user bu izni üye oldukları gruptan alır.
+-- Then allow only the two group roles to connect.
+-- app_user and report_user get this privilege from their group.
 GRANT CONNECT ON DATABASE shopdb TO app_rw, app_ro;
 
 
 -- ---------------------------------------------------------------------
--- 2) ŞEMA KATMANI
+-- 2) SCHEMA LAYER
 -- ---------------------------------------------------------------------
 
--- USAGE, app şemasındaki nesneleri adıyla kullanma iznidir.
--- Bu izin olmadan tablo yetkisi olsa bile tabloya ulaşılamaz.
--- CREATE iznini vermiyoruz. Böylece bu roller şemaya yeni tablo ekleyemez.
+-- USAGE allows a role to refer to objects in the app schema by name.
+-- Without it, the table cannot be reached even with table privileges.
+-- CREATE is not granted, so these roles cannot add new tables to the schema.
 GRANT USAGE ON SCHEMA app TO app_rw, app_ro;
 
 
 -- ---------------------------------------------------------------------
--- 3) TABLO KATMANI: Şu an var olan tablolar
+-- 3) TABLE LAYER: Tables that exist now
 -- ---------------------------------------------------------------------
 
--- Rapor grubu yalnızca okuyabilir.
+-- The reporting group can only read.
 GRANT SELECT ON ALL TABLES IN SCHEMA app TO app_ro;
 
--- Uygulama grubu okuyabilir, ekleyebilir ve güncelleyebilir.
--- DELETE yetkisini bilerek vermiyoruz. Uygulama bir siparişi silmek yerine
--- durumunu 'cancelled' yapar. Böylece geçmiş kayıtlar korunur.
--- TRUNCATE (tabloyu boşaltma), REFERENCES ve TRIGGER da verilmiyor.
+-- The application group can read, insert and update.
+-- DELETE is left out on purpose. The application does not delete an order;
+-- it sets its status to 'cancelled', so the history is kept.
+-- TRUNCATE (empty the table), REFERENCES and TRIGGER are not granted either.
 GRANT SELECT, INSERT, UPDATE ON ALL TABLES IN SCHEMA app TO app_rw;
 
--- Not: "ON ALL TABLES" yalnızca şu an var olan tabloları kapsar.
--- Yarın oluşturulacak bir tabloya bu komutlar uygulanmaz.
+-- Note: "ON ALL TABLES" covers only the tables that exist right now.
+-- A table created tomorrow does not get these privileges.
 
 
 -- ---------------------------------------------------------------------
--- 4) VARSAYILAN YETKİLER: Gelecekte oluşturulacak tablolar
+-- 4) DEFAULT PRIVILEGES: Tables created in the future
 -- ---------------------------------------------------------------------
 
--- ALTER DEFAULT PRIVILEGES, "shop_owner bu şemada yeni bir tablo
--- oluşturduğunda şu yetkileri otomatik ver" kuralıdır.
--- FOR ROLE shop_owner önemlidir. Kural yalnızca shop_owner'ın
--- oluşturduğu tablolara uygulanır. postgres bir tablo oluşturursa
--- bu kural çalışmaz.
+-- ALTER DEFAULT PRIVILEGES is a rule: "when shop_owner creates a new table
+-- in this schema, grant these privileges automatically".
+-- FOR ROLE shop_owner matters. The rule applies only to tables that
+-- shop_owner creates. If postgres creates a table, the rule does not run.
 ALTER DEFAULT PRIVILEGES FOR ROLE shop_owner IN SCHEMA app
     GRANT SELECT ON TABLES TO app_ro;
 
 ALTER DEFAULT PRIVILEGES FOR ROLE shop_owner IN SCHEMA app
     GRANT SELECT, INSERT, UPDATE ON TABLES TO app_rw;
 
--- Not: Tablolardaki id sütunları GENERATED ALWAYS AS IDENTITY olduğu için
--- INSERT yapan rollere sequence yetkisi vermemiz gerekmiyor.
--- Eski serial sütunlarda ise ayrıca USAGE ON SEQUENCE yetkisi gerekirdi.
+-- Note: The id columns are GENERATED ALWAYS AS IDENTITY, so the roles
+-- that insert rows do not need sequence privileges.
+-- Older serial columns would also need USAGE ON SEQUENCE.

@@ -1,21 +1,23 @@
 -- =====================================================================
 -- 05_logging.sql
--- Amaç: Bağlantıları, bağlantı kapanışlarını ve log satırlarındaki
---       kullanıcı, veritabanı ve istemci bilgisini görünür yapmak.
--- Çalıştırma yeri: admin bağlantısı (superuser gerekir)
--- ÖNEMLİ: Her ALTER SYSTEM komutunu ayrı çalıştır.
---         Satırı seç ve yalnızca seçili kısmı çalıştır (F5).
+-- Purpose: Log connections and disconnections, and show the user,
+--          database and client address on every log line.
+-- Run in:  an admin connection (requires a superuser).
+-- IMPORTANT: Run each ALTER SYSTEM statement on its own.
+--            Select the line and run only the selection (F5).
+--            ALTER SYSTEM cannot run inside a transaction block.
+-- Turkish version with learning notes: sql/tr/05_logging.sql
 -- =====================================================================
 
--- 1) Bağlantı girişimlerini, kimlik doğrulamayı ve yetkilendirmeyi logla.
---    PostgreSQL 18'de 'on', 'receipt,authentication,authorization' anlamına gelir.
+-- 1) Log connection attempts, authentication and authorization.
+--    In PostgreSQL 18, 'on' means 'receipt,authentication,authorization'.
 ALTER SYSTEM SET log_connections = 'on';
 
--- 2) Bağlantı kapanınca kullanıcıyı ve oturum süresini logla.
+-- 2) When a connection closes, log the user and the session length.
 ALTER SYSTEM SET log_disconnections = 'on';
 
--- 3) Her log satırına zaman, işlem numarası, kullanıcı, veritabanı ve istemci adresini ekle.
+-- 3) Add the time, process ID, user, database and client address to every log line.
 ALTER SYSTEM SET log_line_prefix = '%m [%p] user=%u db=%d client=%h ';
 
--- 4) Ayarları sunucuyu durdurmadan yeniden yükle.
+-- 4) Reload the settings without stopping the server.
 SELECT pg_reload_conf();

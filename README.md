@@ -8,7 +8,7 @@ A hands-on lab project in which I set up a PostgreSQL 18 server in Docker and ma
 >
 > This is a personal lab project, not production experience. All data is synthetic.
 >
-> **Language note:** Screenshots were taken from the Turkish pgAdmin interface, and the comments in the SQL files are in Turkish. PostgreSQL error messages are kept in their original English form.
+> **Language note:** The SQL files in [`sql/`](sql/) are commented in English. Copies with Turkish learning notes are in [`sql/tr/`](sql/tr/); their code is identical. The screenshots in `evidence/` were taken earlier, from a Turkish pgAdmin setup, so some column names in them are Turkish (for example `olu_satir` = `dead_rows`). The sample data values (names, cities, products) are Turkish on purpose.
 
 ## 1. Summary
 

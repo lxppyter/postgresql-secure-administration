@@ -32,7 +32,7 @@
 
 **Ne zaman:** Her iş günü.
 
-[`sql/06_monitoring.sql`](../sql/06_monitoring.sql) dosyasının her bölümünü ayrı çalıştır.
+[`sql/06_monitoring.sql`](../sql/tr/06_monitoring.sql) dosyasının her bölümünü ayrı çalıştır.
 
 | Bölüm | Normal                                 | Normal değilse                                   |
 | ----- | -------------------------------------- | ------------------------------------------------ |
@@ -262,4 +262,4 @@ GRANT SELECT, INSERT, UPDATE ON app.new_table TO app_rw;
 
 Sahip değişince mevcut yetkiler kaybolmaz, yeni sahibin verdiği yetkilere dönüşür. Ama hiç yetki verilmemişse devredilecek bir şey de yoktur.
 
-**Önlem:** Tabloları [`sql/02_schema.sql`](../sql/02_schema.sql) dosyasındaki gibi `SET ROLE shop_owner;` sonrasında oluştur.
+**Önlem:** Tabloları [`sql/02_schema.sql`](../sql/tr/02_schema.sql) dosyasındaki gibi `SET ROLE shop_owner;` sonrasında oluştur.

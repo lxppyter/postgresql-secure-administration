@@ -8,7 +8,7 @@ Docker üzerinde bir PostgreSQL 18 sunucusu kurduğum ve junior DBA olarak yöne
 >
 > Bu kişisel bir laboratuvar projesidir, üretim ortamı deneyimi değildir. Tüm veriler yapaydır.
 >
-> **Dil notu:** Ekran görüntüleri Türkçe pgAdmin arayüzünden alındı ve SQL dosyalarındaki açıklamalar Türkçedir. PostgreSQL hata mesajları orijinal (İngilizce) haliyle bırakıldı.
+> **Dil notu:** Reponun ana dili İngilizcedir. [`sql/`](sql/) altındaki dosyaların açıklamaları İngilizce; Türkçe açıklamalı öğrenme kopyaları [`sql/tr/`](sql/tr/) klasöründe ve kodları birebir aynı. `evidence/` altındaki ekran görüntüleri daha önce alındığı için bazı sütun adları Türkçe (örneğin `olu_satir` = `dead_rows`). Örnek veri değerleri (isimler, şehirler, ürünler) bilerek Türkçe bırakıldı. PostgreSQL hata mesajları orijinal (İngilizce) haliyle duruyor.
 
 ## 1. Özet
 
@@ -97,12 +97,12 @@ erDiagram
 | Adım | Dosya                                              | Açıklama                                                         |
 | ---- | -------------------------------------------------- | ---------------------------------------------------------------- |
 | 1    | [`compose.yaml`](compose.yaml)                     | PostgreSQL 18 konteyneri, kalıcı volume ve yalnızca yerel port   |
-| 2    | [`sql/01_roles.sql`](sql/01_roles.sql)             | Grup rolleri, giriş yapan kullanıcılar ve üyelikler              |
-| 3    | [`sql/02_schema.sql`](sql/02_schema.sql)           | `app` şeması ve sahibi `shop_owner` olan üç tablo                |
-| 4    | [`sql/03_sample_data.sql`](sql/03_sample_data.sql) | Tekrar üretilebilir yapay test verisi                            |
-| 5    | [`sql/04_privileges.sql`](sql/04_privileges.sql)   | En az yetki ve varsayılan yetkiler                               |
-| 6    | [`sql/05_logging.sql`](sql/05_logging.sql)         | Bağlantı loglama ve ayrıntılı log satırı ön eki                  |
-| 7    | [`sql/06_monitoring.sql`](sql/06_monitoring.sql)   | Salt okunur sağlık kontrolleri: boyutlar, oturumlar, ölü satırlar, cache |
+| 2    | [`sql/01_roles.sql`](sql/tr/01_roles.sql)             | Grup rolleri, giriş yapan kullanıcılar ve üyelikler              |
+| 3    | [`sql/02_schema.sql`](sql/tr/02_schema.sql)           | `app` şeması ve sahibi `shop_owner` olan üç tablo                |
+| 4    | [`sql/03_sample_data.sql`](sql/tr/03_sample_data.sql) | Tekrar üretilebilir yapay test verisi                            |
+| 5    | [`sql/04_privileges.sql`](sql/tr/04_privileges.sql)   | En az yetki ve varsayılan yetkiler                               |
+| 6    | [`sql/05_logging.sql`](sql/tr/05_logging.sql)         | Bağlantı loglama ve ayrıntılı log satırı ön eki                  |
+| 7    | [`sql/06_monitoring.sql`](sql/tr/06_monitoring.sql)   | Salt okunur sağlık kontrolleri: boyutlar, oturumlar, ölü satırlar, cache |
 | 8    | [`docs/RUNBOOK.tr.md`](docs/RUNBOOK.tr.md)         | Sık karşılaşılan dokuz operasyon durumu için adım adım prosedürler |
 
 Giriş yapan kullanıcıların parolaları pgAdmin'de belirlenir ve bu repoda saklanmaz.
@@ -145,13 +145,13 @@ Giriş yapan kullanıcıların parolaları pgAdmin'de belirlenir ve bu repoda sa
 1. `secrets/postgres_password.txt` dosyasını oluştur ve tek satıra güçlü bir parola yaz.
 2. `compose.yaml` içindeki `db` servisini başlat.
 3. pgAdmin'de `127.0.0.1`, port `5433`, kullanıcı `postgres` ile bağlan.
-4. [`sql/01_roles.sql`](sql/01_roles.sql) dosyasını `postgres` veritabanında çalıştır.
+4. [`sql/01_roles.sql`](sql/tr/01_roles.sql) dosyasını `postgres` veritabanında çalıştır.
 5. `CREATE DATABASE shopdb;` komutunu tek başına çalıştır.
-6. `shopdb`'ye bağlan, sonra [`sql/02_schema.sql`](sql/02_schema.sql) ve [`sql/03_sample_data.sql`](sql/03_sample_data.sql) dosyalarını çalıştır.
-7. `shopdb` içinde [`sql/04_privileges.sql`](sql/04_privileges.sql) dosyasını çalıştır.
+6. `shopdb`'ye bağlan, sonra [`sql/02_schema.sql`](sql/tr/02_schema.sql) ve [`sql/03_sample_data.sql`](sql/tr/03_sample_data.sql) dosyalarını çalıştır.
+7. `shopdb` içinde [`sql/04_privileges.sql`](sql/tr/04_privileges.sql) dosyasını çalıştır.
 8. `app_user` ve `report_user` parolalarını pgAdmin'de belirle.
-9. [`sql/05_logging.sql`](sql/05_logging.sql) içindeki her komutu ayrı çalıştır. `ALTER SYSTEM` bir transaction bloğu içinde çalışamaz.
-10. `shopdb` içinde [`sql/06_monitoring.sql`](sql/06_monitoring.sql) dosyasının her bölümünü ayrı çalıştır.
+9. [`sql/05_logging.sql`](sql/tr/05_logging.sql) içindeki her komutu ayrı çalıştır. `ALTER SYSTEM` bir transaction bloğu içinde çalışamaz.
+10. `shopdb` içinde [`sql/06_monitoring.sql`](sql/tr/06_monitoring.sql) dosyasının her bölümünü ayrı çalıştır.
 
 **`secrets/` klasörünü asla commit etme.**
 

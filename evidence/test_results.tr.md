@@ -48,7 +48,7 @@ PostgreSQL hata mesajları orijinal (İngilizce) haliyle bırakıldı.
 
 ## Operasyon Kontrolleri
 
-Bunlar [`sql/06_monitoring.sql`](../sql/06_monitoring.sql) dosyasındaki salt okunur sağlık kontrolleridir. Sunucunun durumunu gösterirler; geçti/kaldı testi değildirler.
+Bunlar [`sql/06_monitoring.sql`](../sql/tr/06_monitoring.sql) dosyasındaki salt okunur sağlık kontrolleridir. Sunucunun durumunu gösterirler; geçti/kaldı testi değildirler.
 
 | Bölüm | Kontrol                        | Kaynak görünüm             | Neye bakılır                                                   | Kanıt                  |
 | ----- | ------------------------------ | -------------------------- | -------------------------------------------------------------- | ---------------------- |
@@ -76,4 +76,4 @@ Ekran görüntüleri bu klasördedir:
 - `08_run_all_queries_error.png`: Notlar'da açıklanan ALTER SYSTEM hatası
 - `09_*.png`: operasyon kontrolleri; `09_vacuum_verbose.png` ve `09_dead_after_vacuum.png` `app.orders` tablosunun elle VACUUM edilmesini gösterir
 
-**T15–T17 notu:** Loglama ayarları [`sql/05_logging.sql`](../sql/05_logging.sql) dosyasındadır. Log Docker Desktop'ta okundu. Log saatleri UTC'dir.
+**T15–T17 notu:** Loglama ayarları [`sql/05_logging.sql`](../sql/tr/05_logging.sql) dosyasındadır. Log Docker Desktop'ta okundu. Log saatleri UTC'dir.
