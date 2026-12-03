@@ -4,7 +4,7 @@
 
 A hands-on lab project in which I set up a PostgreSQL 18 server in Docker and manage it as a junior DBA: roles, ownership, least-privilege access, authentication and routine checks.
 
-> **Status:** In progress. Roles, schema, sample data, least-privilege access, authentication checks, logging, monitoring queries and an operations runbook are complete; 17 of 17 tests passed. An entity-relationship diagram is next.
+> **Status:** Complete. Roles, schema, sample data, least-privilege access, authentication checks, logging, monitoring queries, an operations runbook and an entity-relationship diagram are in place; 17 of 17 tests passed.
 >
 > This is a personal lab project, not production experience. All data is synthetic.
 >
@@ -45,6 +45,40 @@ flowchart LR
 | `app.customers`   | Customers   | Unique email address, required name                                                                 |
 | `app.orders`      | Orders      | Must reference an existing customer; allowed status values; total amount cannot be negative         |
 | `app.order_items` | Order lines | Must reference an existing order; quantity must be greater than zero; unit price cannot be negative |
+
+### Entity-Relationship Diagram
+
+```mermaid
+erDiagram
+    customers ||--o{ orders : "places"
+    orders ||--o{ order_items : "contains"
+
+    customers {
+        bigint id PK "identity"
+        text full_name "NOT NULL"
+        text email UK "NOT NULL"
+        text city
+        timestamptz created_at "NOT NULL, default now()"
+    }
+    orders {
+        bigint id PK "identity"
+        bigint customer_id FK "NOT NULL"
+        text status "pending, paid, shipped, cancelled"
+        numeric total_amount "12,2; >= 0"
+        timestamptz created_at "NOT NULL, default now()"
+    }
+    order_items {
+        bigint id PK "identity"
+        bigint order_id FK "NOT NULL"
+        text product_name "NOT NULL"
+        integer quantity "> 0"
+        numeric unit_price "10,2; >= 0"
+    }
+```
+
+- A customer can have zero or many orders. Every order belongs to exactly one customer (`customer_id` is `NOT NULL`).
+- An order can have zero or many items. Every item belongs to exactly one order (`order_id` is `NOT NULL`).
+- An order without items is allowed by the schema. The diagram shows the rules the database enforces, not business wishes.
 
 ### Roles
 
@@ -95,7 +129,7 @@ Passwords for login users are set in pgAdmin and are not stored in this reposito
 - [x] Review connection and error logs
 - [x] Add monitoring queries and a manual VACUUM check
 - [x] Write an operations runbook
-- [ ] Add an entity-relationship diagram (ERD)
+- [x] Add an entity-relationship diagram (ERD)
 
 ## 6. Limitations
 

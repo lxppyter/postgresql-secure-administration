@@ -4,7 +4,7 @@
 
 Docker üzerinde bir PostgreSQL 18 sunucusu kurduğum ve junior DBA olarak yönettiğim uygulamalı bir laboratuvar projesi. Kapsadığı konular: roller, sahiplik, en az yetki ilkesi, kimlik doğrulama ve rutin kontroller.
 
-> **Durum:** Devam ediyor. Roller, şema, örnek veri, en az yetki, kimlik doğrulama kontrolleri, loglama, izleme sorguları ve operasyon runbook'u tamamlandı; 17 testin 17'si geçti. Sıradaki adım varlık-ilişki diyagramı (ERD).
+> **Durum:** Tamamlandı. Roller, şema, örnek veri, en az yetki, kimlik doğrulama kontrolleri, loglama, izleme sorguları, operasyon runbook'u ve varlık-ilişki diyagramı hazır; 17 testin 17'si geçti.
 >
 > Bu kişisel bir laboratuvar projesidir, üretim ortamı deneyimi değildir. Tüm veriler yapaydır.
 >
@@ -45,6 +45,40 @@ flowchart LR
 | `app.customers`   | Müşteriler       | E-posta adresi benzersiz, ad zorunlu                                                        |
 | `app.orders`      | Siparişler       | Var olan bir müşteriye bağlı olmalı; izin verilen durum değerleri; toplam tutar negatif olamaz |
 | `app.order_items` | Sipariş satırları | Var olan bir siparişe bağlı olmalı; adet sıfırdan büyük olmalı; birim fiyat negatif olamaz |
+
+### Varlık-İlişki Diyagramı (ERD)
+
+```mermaid
+erDiagram
+    customers ||--o{ orders : "verir"
+    orders ||--o{ order_items : "içerir"
+
+    customers {
+        bigint id PK "identity"
+        text full_name "NOT NULL"
+        text email UK "NOT NULL"
+        text city
+        timestamptz created_at "NOT NULL, varsayılan now()"
+    }
+    orders {
+        bigint id PK "identity"
+        bigint customer_id FK "NOT NULL"
+        text status "pending, paid, shipped, cancelled"
+        numeric total_amount "12,2; >= 0"
+        timestamptz created_at "NOT NULL, varsayılan now()"
+    }
+    order_items {
+        bigint id PK "identity"
+        bigint order_id FK "NOT NULL"
+        text product_name "NOT NULL"
+        integer quantity "> 0"
+        numeric unit_price "10,2; >= 0"
+    }
+```
+
+- Bir müşterinin sıfır veya çok siparişi olabilir. Her sipariş tam olarak bir müşteriye aittir (`customer_id` `NOT NULL`).
+- Bir siparişin sıfır veya çok satırı olabilir. Her satır tam olarak bir siparişe aittir (`order_id` `NOT NULL`).
+- Şema, satırı olmayan bir siparişe izin verir. Diyagram iş isteklerini değil, veritabanının uyguladığı kuralları gösterir.
 
 ### Roller
 
@@ -95,7 +129,7 @@ Giriş yapan kullanıcıların parolaları pgAdmin'de belirlenir ve bu repoda sa
 - [x] Bağlantı ve hata loglarını incele
 - [x] İzleme sorgularını ve elle VACUUM kontrolünü ekle
 - [x] Operasyon runbook'unu yaz
-- [ ] Varlık-ilişki diyagramı (ERD) ekle
+- [x] Varlık-ilişki diyagramı (ERD) ekle
 
 ## 6. Sınırlamalar
 
