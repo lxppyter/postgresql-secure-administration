@@ -2,7 +2,7 @@
 
 A hands-on lab project in which I set up a PostgreSQL 18 server in Docker and manage it as a junior DBA: roles, ownership, least-privilege access, authentication and routine checks.
 
-> **Status:** In progress. Roles, schema, sample data, least-privilege access, authentication checks, logging and monitoring queries are complete; 17 of 17 tests passed. An operations runbook is next.
+> **Status:** In progress. Roles, schema, sample data, least-privilege access, authentication checks, logging, monitoring queries and an operations runbook are complete; 17 of 17 tests passed. An entity-relationship diagram is next.
 >
 > This is a personal lab project, not production experience. All data is synthetic.
 
@@ -65,6 +65,7 @@ flowchart LR
 | 5    | [`sql/04_privileges.sql`](sql/04_privileges.sql)   | Least-privilege grants and default privileges                  |
 | 6    | [`sql/05_logging.sql`](sql/05_logging.sql)         | Connection logging and a detailed log line prefix              |
 | 7    | [`sql/06_monitoring.sql`](sql/06_monitoring.sql)   | Read-only health checks: sizes, sessions, dead tuples, cache   |
+| 8    | [`docs/RUNBOOK.md`](docs/RUNBOOK.md)               | Step-by-step procedures for nine common operational situations |
 
 Passwords for login users are set in pgAdmin and are not stored in this repository.
 
@@ -89,7 +90,7 @@ Passwords for login users are set in pgAdmin and are not stored in this reposito
 - [x] Verify SCRAM-SHA-256 authentication and a failed login
 - [x] Review connection and error logs
 - [x] Add monitoring queries and a manual VACUUM check
-- [ ] Write an operations runbook
+- [x] Write an operations runbook
 - [ ] Add an entity-relationship diagram (ERD)
 
 ## 6. Limitations
