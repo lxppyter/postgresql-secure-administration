@@ -10,6 +10,8 @@ Docker üzerinde bir PostgreSQL 18 sunucusu kurduğum ve junior DBA olarak yöne
 >
 > **Dil notu:** Reponun ana dili İngilizcedir. [`sql/`](sql/) altındaki dosyaların açıklamaları İngilizce; Türkçe açıklamalı öğrenme kopyaları [`sql/tr/`](sql/tr/) klasöründe ve kodları birebir aynı. `evidence/` altındaki ekran görüntüleri daha önce alındığı için bazı sütun adları Türkçe (örneğin `olu_satir` = `dead_rows`). Örnek veri değerleri (isimler, şehirler, ürünler) bilerek Türkçe bırakıldı. PostgreSQL hata mesajları orijinal (İngilizce) haliyle duruyor.
 
+> 📚 **Bu projeden öğrenmek mi istiyorsun?** [Ders Notları](docs/LEARNING_NOTES.tr.md) ile başla: ana noktalar, püf noktaları ve kontrol sorularıyla 11 ders.
+
 ## 1. Özet
 
 | Alan             | Bu proje neyi gösteriyor                                                   |

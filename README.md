@@ -10,6 +10,8 @@ A hands-on lab project in which I set up a PostgreSQL 18 server in Docker and ma
 >
 > **Language note:** The SQL files in [`sql/`](sql/) are commented in English. Copies with Turkish learning notes are in [`sql/tr/`](sql/tr/); their code is identical. The screenshots in `evidence/` were taken earlier, from a Turkish pgAdmin setup, so some column names in them are Turkish (for example `olu_satir` = `dead_rows`). The sample data values (names, cities, products) are Turkish on purpose.
 
+> 📚 **Learning from this project?** Start with the [Learning Notes](docs/LEARNING_NOTES.md): 11 lessons with key points, pitfalls and check questions.
+
 ## 1. Summary
 
 | Area           | What this project shows                                                  |
